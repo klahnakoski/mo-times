@@ -442,6 +442,19 @@ def _formatted(format):
 
 
 def _deformatted(format):
+    format_parts = format.split("|")
+    year_indices = [i for i, part in enumerate(format_parts) if part == "%Y"]
+
+    def _validate_year_width(norm):
+        if not year_indices or "|" not in norm:
+            return
+        norm_parts = norm.split("|")
+        if len(norm_parts) != len(format_parts):
+            return
+        for idx in year_indices:
+            if len(norm_parts[idx]) != 4:
+                raise ValueError(f"Expected 4-digit year in {norm!r} for format {format!r}")
+
     if "%y" in format.lower():
 
         def parse(value):
@@ -450,6 +463,7 @@ def _deformatted(format):
                 compact_format = format.replace("|", "")
                 return _unix2Date(datetime2unix(datetime.strptime(norm, compact_format)))
 
+            _validate_year_width(norm)
             return _unix2Date(datetime2unix(datetime.strptime(norm, format)))
 
         setattr(parse, "format", format)
@@ -485,6 +499,12 @@ _datetime_formats = [
 _deformats = [
     "%Y|%m",
     "%Y|%m|%d",
+    "%Y|%b|%d",
+    "%Y|%B|%d",
+    "%Y|%b",
+    "%Y|%B",
+    "%b|%Y",
+    "%B|%Y",
     "%d|%m|%Y",
     "%d|%m|%y",
     "%d|%b|%Y",
@@ -493,12 +513,15 @@ _deformats = [
     "%d|%B|%y",
     "%B|%d|%Y",
     "%b|%d|%Y",
-    "%B|%d|%Y",
     "%B|%d",
     "%b|%d|%y",
     "%b|%d",
     "%Y|%m|%d|%H|%M|%S",
     "%Y|%m|%dT%H|%M|%S",
+    "%Y|%b|%d|%H|%M|%S",
+    "%Y|%B|%d|%H|%M|%S",
+    "%b|%d|%Y|%H|%M|%S",
+    "%B|%d|%Y|%H|%M|%S",
     "%d|%m|%Y|%H|%M|%S",
     "%d|%m|%y|%H|%M|%S",
     "%d|%b|%Y|%H|%M|%S",

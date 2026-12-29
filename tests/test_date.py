@@ -209,3 +209,21 @@ class TestDate(FuzzyTestCase):
     def test_to_nyc_timezone_using_pytz(self):
         date = Date("2023-01-01 00:00:00").to(pytz.timezone("America/New_York"))
         self.assertEqual(date.format(), "2022-12-31 19:00:00")
+
+    def test_flexible_month_name_formats(self):
+        expected = Date("2015-08-08")
+        self.assertEqual(Date("2015 aug 8"), expected)
+        self.assertEqual(Date("2015 August 8"), expected)
+        self.assertEqual(Date("8 aug 2015"), expected)
+        self.assertEqual(Date("aug 8 2015"), expected)
+        self.assertEqual(Date("8 aug 15"), expected)
+
+        self.assertEqual(Date("2015 aug"), Date("2015-08-01"))
+        self.assertEqual(Date("2015 August"), Date("2015-08-01"))
+        self.assertEqual(Date("aug 2015"), Date("2015-08-01"))
+        self.assertEqual(Date("August 2015"), Date("2015-08-01"))
+
+        expected_dt = Date("2015-08-08 12:34:56")
+        self.assertEqual(Date("2015 aug 8 12:34:56"), expected_dt)
+        self.assertEqual(Date("August 8, 2015 12:34:56"), expected_dt)
+        self.assertEqual(Date("aug 8, 2015 12:34:56"), expected_dt)
